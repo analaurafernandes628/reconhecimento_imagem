@@ -1,12 +1,23 @@
 def eh_primo(numero):
-    """
-    Verifica se um número é primo.
-    
+    """Verifica se um número é primo.
+
+    Determina se o número inteiro fornecido é um número primo, utilizando
+    um algoritmo otimizado que verifica divisibilidade apenas até a raiz
+    quadrada do número.
+
     Args:
-        numero: Inteiro a ser verificado
-        
+        numero (int): O número inteiro a ser verificado.
+
     Returns:
-        True se o número é primo, False caso contrário
+        bool: True se o número é primo, False caso contrário.
+
+    Examples:
+        >>> eh_primo(2)
+        True
+        >>> eh_primo(4)
+        False
+        >>> eh_primo(17)
+        True
     """
     # Números menores ou iguais a 1 não são primos
     if numero <= 1:

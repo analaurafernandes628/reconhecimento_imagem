@@ -17,13 +17,17 @@ total_item2 = qtd2 * item2
 total_item3 = qtd3 * item3
 
 subtotal = total_item1 + total_item2 + total_item3
+# Imposto é calculado sobre o subtotal (sem considerar desconto ainda)
 imposto = subtotal * 0.10
 
 # DESCONTO
+# Recebe em valor percentual para calcular o desconto absoluto
 desconto_cupom = (input("Você tem um cupom de desconto? (Digite o percentual ou 0): "))
+# O desconto é aplicado sobre o subtotal, não sobre o total final
 desconto = subtotal * (desconto_cupom / 100)
 
 # TOTAL FINAL
+# Soma imposto e subtrai desconto (ordem importa: desconto é aplicado após imposto)
 total = subtotal + imposto - desconto
 
 # EXIBIÇÃO
@@ -40,8 +44,9 @@ print(separador)
 print(f" Subtotal:      R$ {subtotal:.2f}")
 print(f" Imposto (10%): R$ {imposto:.2f}")
 
+# Exibe desconto apenas se houver cupom válido (percentual > 0)
 if desconto_cupom > 0: 
-print(f" Desconto ({desconto_cupom:.0f}%): -R$ {desconto:.2f}")
+    print(f" Desconto ({desconto_cupom:.0f}%): -R$ {desconto:.2f}")
 
 print(linha)
 print(f" TOTAL:         R$ {round(total, 2):.2f}")
