@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow — Gerenciador de Tarefas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Inter', sans-serif; }
+        body { background-color: #0f172a; color: #f8fafc; }
+        .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.07); }
+        .glass-sm { background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); }
+        .hidden { display: none !important; }
+        .form-field {
+            width: 100%; background: rgba(15,23,42,0.8);
+            border: 1px solid rgba(255,255,255,0.1); border-radius: 10px;
+            padding: 12px 16px; color: #f8fafc; font-size: 0.9rem;
+            transition: border-color 0.2s, box-shadow 0.2s; outline: none; appearance: none;
+        }
+        .form-field:focus { border-color: rgba(59,130,246,0.6); box-shadow: 0 0 0 3px rgba(59,130,246,0.1); }
+        .form-field::placeholder { color: rgba(148,163,184,0.4); }
+        select.form-field option { background: #1e293b; }
+        .btn-primary {
+            background: linear-gradient(135deg,#2563eb,#1d4ed8); color: #fff;
+            font-weight: 600; border-radius: 10px; padding: 12px 24px;
+            transition: all 0.2s; box-shadow: 0 4px 20px rgba(37,99,235,0.3);
+            cursor: pointer; border: none;
+        }
+        .btn-primary:hover { background: linear-gradient(135deg,#3b82f6,#2563eb); transform: translateY(-1px); box-shadow: 0 4px 28px rgba(37,99,235,0.5); }
+        .task-card { animation: slideIn 0.3s cubic-bezier(0.16,1,0.3,1); }
+        @keyframes slideIn { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:translateY(0); } }
+        .task-done { opacity: 0.4; }
+        .task-done .task-title { text-decoration: line-through; }
+        .badge-work    { background:rgba(59,130,246,0.15); color:#60a5fa; border:1px solid rgba(59,130,246,0.25); }
+        .badge-personal{ background:rgba(168,85,247,0.15); color:#c084fc; border:1px solid rgba(168,85,247,0.25); }
+        .badge-study   { background:rgba(34,197,94,0.15);  color:#4ade80; border:1px solid rgba(34,197,94,0.25); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4 antialiased">
+
+    <!-- LOGIN -->
+    <div id="login-screen" class="glass-sm w-full max-w-md p-10 rounded-2xl shadow-2xl">
+        <div class="mb-8 text-center">
+            <p class="text-blue-400 text-xs font-bold tracking-widest uppercase mb-3">TaskFlow</p>
+            <h1 class="text-3xl font-bold text-white">Bem-vindo de volta</h1>
+            <p class="text-slate-400 text-sm mt-2">Acesse sua conta para continuar</p>
+        </div>
+        <form id="login-form" class="space-y-5" novalidate>
+            <div>
+                <label for="login-email" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">E-mail</label>
+                <input type="email" id="login-email" class="form-field" placeholder="seu@email.com">
+                <p id="login-email-error" class="text-red-400 text-xs mt-2 hidden"></p>
+            </div>
+            <div>
+                <label for="login-password" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Senha</label>
+                <input type="password" id="login-password" class="form-field" placeholder="••••••••">
+                <p id="login-password-error" class="text-red-400 text-xs mt-2 hidden"></p>
+            </div>
+            <p id="login-general-error" class="text-red-400 text-sm text-center font-medium hidden py-1"></p>
+            <button type="submit" class="btn-primary w-full">Entrar</button>
+        </form>
+        <p class="mt-8 text-center text-slate-500 text-sm">
+            Não tem uma conta?
+            <button id="go-to-register" type="button" class="text-blue-400 hover:text-blue-300 font-semibold ml-1 transition-colors">Cadastre-se</button>
+        </p>
+    </div>
+
+    <!-- CADASTRO -->
+    <div id="register-screen" class="glass-sm w-full max-w-md p-10 rounded-2xl shadow-2xl hidden">
+        <div class="mb-8 text-center">
+            <p class="text-blue-400 text-xs font-bold tracking-widest uppercase mb-3">TaskFlow</p>
+            <h1 class="text-3xl font-bold text-white">Criar Conta</h1>
+            <p class="text-slate-400 text-sm mt-2">Organize sua vida em um só lugar</p>
+        </div>
+        <form id="register-form" class="space-y-5" novalidate>
+            <div>
+                <label for="register-name" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Nome</label>
+                <input type="text" id="register-name" class="form-field" placeholder="Seu nome completo">
+                <p id="register-name-error" class="text-red-400 text-xs mt-2 hidden"></p>
+            </div>
+            <div>
+                <label for="register-email" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">E-mail</label>
+                <input type="email" id="register-email" class="form-field" placeholder="seu@email.com">
+                <p id="register-email-error" class="text-red-400 text-xs mt-2 hidden"></p>
+            </div>
+            <div>
+                <label for="register-password" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Senha</label>
+                <input type="password" id="register-password" class="form-field" placeholder="Mínimo 6 caracteres">
+                <p id="register-password-error" class="text-red-400 text-xs mt-2 hidden"></p>
+            </div>
+            <p id="register-general-error" class="text-red-400 text-sm text-center font-medium hidden py-1"></p>
+            <button type="submit" class="btn-primary w-full">Criar minha conta</button>
+        </form>
+        <p class="mt-8 text-center text-slate-500 text-sm">
+            Já tem uma conta?
+            <button id="go-to-login" type="button" class="text-blue-400 hover:text-blue-300 font-semibold ml-1 transition-colors">Entrar</button>
+        </p>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard-screen" class="w-full max-w-3xl hidden">
+
+        <header class="flex justify-between items-center mb-6 glass p-5 rounded-2xl">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-blue-500/20 border border-blue-500/30 flex items-center justify-center flex-shrink-0">
+                    <span id="user-avatar" class="text-blue-400 font-bold text-sm"></span>
+                </div>
+                <div>
+                    <p class="text-slate-400 text-xs font-medium">Bem-vindo(a) de volta</p>
+                    <p id="user-greeting" class="text-white font-bold text-base leading-tight"></p>
+                </div>
+            </div>
+            <button id="logout-btn" type="button"
+                class="text-sm font-medium text-slate-400 hover:text-red-400 border border-slate-700 hover:border-red-500/30 px-4 py-2 rounded-lg transition-all duration-200">
+                Sair
+            </button>
+        </header>
+
+        <!-- Formulário -->
+        <section class="glass p-6 rounded-2xl mb-6">
+            <h2 class="text-white font-semibold text-sm uppercase tracking-wider mb-5 text-slate-300">+ Nova Tarefa</h2>
+            <form id="todo-form" class="space-y-4" novalidate>
+                <div>
+                    <label for="todo-title" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Título <span class="text-red-400">*</span></label>
+                    <input type="text" id="todo-title" class="form-field" placeholder="Ex: Finalizar relatório mensal">
+                    <p id="todo-title-error" class="text-red-400 text-xs mt-2 hidden"></p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="todo-type" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Categoria</label>
+                        <select id="todo-type" class="form-field cursor-pointer">
+                            <option value="work">💼 Trabalho</option>
+                            <option value="personal">🙋 Pessoal</option>
+                            <option value="study">📚 Estudos</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="todo-desc" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Descrição <span class="text-slate-600 normal-case font-normal">(opcional)</span></label>
+                        <textarea id="todo-desc" class="form-field resize-none" rows="1" placeholder="Detalhes adicionais..."></textarea>
+                    </div>
+                </div>
+                <button type="submit" class="btn-primary">Adicionar Tarefa</button>
+            </form>
+        </section>
+
+        <!-- Lista -->
+        <section class="glass p-6 rounded-2xl">
+            <div class="flex items-center justify-between mb-5">
+                <h2 class="text-white font-semibold text-base">Suas Tarefas</h2>
+                <span id="todo-count" class="text-xs font-semibold text-slate-500 bg-slate-800 px-3 py-1 rounded-full border border-slate-700/60"></span>
+            </div>
+            <div id="todo-list" class="space-y-3"></div>
+            <div id="todo-empty" class="hidden text-center py-16">
+                <p class="text-slate-500 font-medium">Nenhuma tarefa cadastrada ainda.</p>
+                <p class="text-slate-600 text-sm mt-1">Use o formulário acima para começar.</p>
+            </div>
+        </section>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
